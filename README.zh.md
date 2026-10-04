@@ -24,36 +24,36 @@
 
 使用 IDE 工具栏中运行控件提供的运行配置。你也可以直接使用以下命令和参数：
 
-- Android 应用：`./gradlew :app:androidApp:assembleDebug`
+- Android 应用：`gradle :app:androidApp:assembleDebug`
 - Desktop 应用：
-    - 热重载：`./gradlew :app:desktopApp:hotRun --auto`
-    - 标准运行：`./gradlew :app:desktopApp:run`
-- 服务端：`./gradlew :server:run`
+    - 热重载：`gradle :app:desktopApp:hotRun --auto`
+    - 标准运行：`gradle :app:desktopApp:run`
+- 服务端：`gradle :server:run`
 - Web 应用：
-    - Wasm 目标（更快，现代浏览器）：`./gradlew :app:webApp:wasmJsBrowserDevelopmentRun`
+    - Wasm 目标（更快，现代浏览器）：`gradle :app:webApp:wasmJsBrowserDevelopmentRun`
     - 生成产物：`gradle :app:webApp:wasmJsBrowserDevelopmentExecutableDistribution`
       - 生成的产物位于目录：`app/webApp/build/dist/wasmJs/developmentExecutable`
-    - JS 目标（较慢，支持旧版浏览器）：`./gradlew :app:webApp:jsBrowserDevelopmentRun`
+    - JS 目标（较慢，支持旧版浏览器）：`gradle :app:webApp:jsBrowserDevelopmentRun`
 - iOS 应用：在 Xcode 中打开 [/app/iosApp](./app/iosApp) 目录，并从那里运行。
 
 ### 运行测试
 
 使用 IDE 编辑器行号槽中的运行按钮，或使用 Gradle 任务运行测试：
 
-- Android 测试：`./gradlew :app:shared:testAndroidHostTest`
-- Desktop 测试：`./gradlew :app:shared:jvmTest`
-- 服务端测试：`./gradlew :server:test`
+- Android 测试：`gradle :app:shared:testAndroidHostTest`
+- Desktop 测试：`gradle :app:shared:jvmTest`
+- 服务端测试：`gradle :server:test`
 - Web 测试：
-    - Wasm 目标：`./gradlew :app:shared:wasmJsTest`
-    - JS 目标：`./gradlew :app:shared:jsTest`
-- iOS 测试：`./gradlew :app:shared:iosSimulatorArm64Test`
+    - Wasm 目标：`gradle :app:shared:wasmJsTest`
+    - JS 目标：`gradle :app:shared:jsTest`
+- iOS 测试：`gradle :app:shared:iosSimulatorArm64Test`
 
 ---
 
 ### 添加 Gradle Daemon 选项
 
 - [指定 JVM 厂商](https://docs.gradle.org/current/userguide/gradle_daemon.html#sec:specifying_a_jvm_vendor_and_version_for_the_daemon)
-  `./gradlew updateDaemonJvm --jvm-version=21 --jvm-vendor=microsoft`
+  `gradle updateDaemonJvm --jvm-version=25 --jvm-vendor=microsoft`
 
 ---
 

@@ -25,36 +25,36 @@
 Используйте конфигурации запуска, доступные в виджете запуска на панели инструментов вашей IDE.
 Также можно использовать следующие команды и параметры:
 
-- Android-приложение: `./gradlew :app:androidApp:assembleDebug`
+- Android-приложение: `gradle :app:androidApp:assembleDebug`
 - Desktop-приложение:
-    - Горячая перезагрузка: `./gradlew :app:desktopApp:hotRun --auto`
-    - Стандартный запуск: `./gradlew :app:desktopApp:run`
-- Сервер: `./gradlew :server:run`
+    - Горячая перезагрузка: `gradle :app:desktopApp:hotRun --auto`
+    - Стандартный запуск: `gradle :app:desktopApp:run`
+- Сервер: `gradle :server:run`
 - Web-приложение:
-    - Цель Wasm (быстрее, современные браузеры): `./gradlew :app:webApp:wasmJsBrowserDevelopmentRun`
+    - Цель Wasm (быстрее, современные браузеры): `gradle :app:webApp:wasmJsBrowserDevelopmentRun`
     - Генерация артефактов: `gradle :app:webApp:wasmJsBrowserDevelopmentExecutableDistribution`
       - Сгенерированные артефакты находятся в каталоге: `app/webApp/build/dist/wasmJs/developmentExecutable`
-    - Цель JS (медленнее, поддержка старых браузеров): `./gradlew :app:webApp:jsBrowserDevelopmentRun`
+    - Цель JS (медленнее, поддержка старых браузеров): `gradle :app:webApp:jsBrowserDevelopmentRun`
 - iOS-приложение: откройте каталог [/app/iosApp](./app/iosApp) в Xcode и запустите оттуда.
 
 ### Запуск тестов
 
 Используйте кнопку запуска в поле слева от редактора вашей IDE или запускайте тесты через задачи Gradle:
 
-- Тесты Android: `./gradlew :app:shared:testAndroidHostTest`
-- Тесты Desktop: `./gradlew :app:shared:jvmTest`
-- Тесты сервера: `./gradlew :server:test`
+- Тесты Android: `gradle :app:shared:testAndroidHostTest`
+- Тесты Desktop: `gradle :app:shared:jvmTest`
+- Тесты сервера: `gradle :server:test`
 - Тесты Web:
-    - Цель Wasm: `./gradlew :app:shared:wasmJsTest`
-    - Цель JS: `./gradlew :app:shared:jsTest`
-- Тесты iOS: `./gradlew :app:shared:iosSimulatorArm64Test`
+    - Цель Wasm: `gradle :app:shared:wasmJsTest`
+    - Цель JS: `gradle :app:shared:jsTest`
+- Тесты iOS: `gradle :app:shared:iosSimulatorArm64Test`
 
 ---
 
 ### Добавление параметров демона Gradle
 
 - [Указание поставщика JVM](https://docs.gradle.org/current/userguide/gradle_daemon.html#sec:specifying_a_jvm_vendor_and_version_for_the_daemon)
-  `./gradlew updateDaemonJvm --jvm-version=21 --jvm-vendor=microsoft`
+  `gradle updateDaemonJvm --jvm-version=25 --jvm-vendor=microsoft`
 
 ---
 

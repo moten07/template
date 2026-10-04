@@ -26,36 +26,36 @@ This is a Kotlin Multiplatform project targeting Android, iOS, Web, Desktop (JVM
 Use the run configurations provided by the run widget in your IDE's toolbar. You can also use these commands and
 options:
 
-- Android app: `./gradlew :app:androidApp:assembleDebug`
+- Android app: `gradle :app:androidApp:assembleDebug`
 - Desktop app:
-    - Hot reload: `./gradlew :app:desktopApp:hotRun --auto`
-    - Standard run: `./gradlew :app:desktopApp:run`
-- Server: `./gradlew :server:run`
+    - Hot reload: `gradle :app:desktopApp:hotRun --auto`
+    - Standard run: `gradle :app:desktopApp:run`
+- Server: `gradle :server:run`
 - Web app:
-    - Wasm target (faster, modern browsers): `./gradlew :app:webApp:wasmJsBrowserDevelopmentRun`
-    + Generate artifacts: `gradle :app:webApp:wasmJsBrowserDevelopmentExecutableDistribution`
-      +  The generated artifacts are in the directory: `app/webApp/build/dist/wasmJs/developmentExecutable`
-    - JS target (slower, supports older browsers): `./gradlew :app:webApp:jsBrowserDevelopmentRun`
+    - Wasm target (faster, modern browsers): `gradle :app:webApp:wasmJsBrowserDevelopmentRun`
+    - Generate artifacts: `gradle :app:webApp:wasmJsBrowserDevelopmentExecutableDistribution`
+      - The generated artifacts are in the directory: `app/webApp/build/dist/wasmJs/developmentExecutable`
+    - JS target (slower, supports older browsers): `gradle :app:webApp:jsBrowserDevelopmentRun`
 - iOS app: open the [/app/iosApp](./app/iosApp) directory in Xcode and run it from there.
 
 ### Running tests
 
 Use the run button in your IDE's editor gutter, or run tests using Gradle tasks:
 
-- Android tests: `./gradlew :app:shared:testAndroidHostTest`
-- Desktop tests: `./gradlew :app:shared:jvmTest`
-- Server tests: `./gradlew :server:test`
+- Android tests: `gradle :app:shared:testAndroidHostTest`
+- Desktop tests: `gradle :app:shared:jvmTest`
+- Server tests: `gradle :server:test`
 - Web tests:
-    - Wasm target: `./gradlew :app:shared:wasmJsTest`
-    - JS target: `./gradlew :app:shared:jsTest`
-- iOS tests: `./gradlew :app:shared:iosSimulatorArm64Test`
+    - Wasm target: `gradle :app:shared:wasmJsTest`
+    - JS target: `gradle :app:shared:jsTest`
+- iOS tests: `gradle :app:shared:iosSimulatorArm64Test`
 
 ---
 
-### add gradle daemon options
+### Add Gradle Daemon options
 
 - [Specifying a JVM vendor](https://docs.gradle.org/current/userguide/gradle_daemon.html#sec:specifying_a_jvm_vendor_and_version_for_the_daemon)
-`./gradlew updateDaemonJvm --jvm-version=21 --jvm-vendor=microsoft`
+  `gradle updateDaemonJvm --jvm-version=25 --jvm-vendor=microsoft`
 
 ---
 

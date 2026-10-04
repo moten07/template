@@ -26,36 +26,36 @@ Il s'agit d'un projet Kotlin Multiplatform ciblant Android, iOS, Web, Desktop (J
 Utilisez les configurations d'exécution fournies par le widget d'exécution dans la barre d'outils de votre IDE.
 Vous pouvez également utiliser les commandes et options suivantes :
 
-- Application Android : `./gradlew :app:androidApp:assembleDebug`
+- Application Android : `gradle :app:androidApp:assembleDebug`
 - Application Desktop :
-    - Rechargement à chaud : `./gradlew :app:desktopApp:hotRun --auto`
-    - Exécution standard : `./gradlew :app:desktopApp:run`
-- Serveur : `./gradlew :server:run`
+    - Rechargement à chaud : `gradle :app:desktopApp:hotRun --auto`
+    - Exécution standard : `gradle :app:desktopApp:run`
+- Serveur : `gradle :server:run`
 - Application Web :
-    - Cible Wasm (plus rapide, navigateurs modernes) : `./gradlew :app:webApp:wasmJsBrowserDevelopmentRun`
+    - Cible Wasm (plus rapide, navigateurs modernes) : `gradle :app:webApp:wasmJsBrowserDevelopmentRun`
     - Générer les artefacts : `gradle :app:webApp:wasmJsBrowserDevelopmentExecutableDistribution`
       - Les artefacts générés se trouvent dans le répertoire : `app/webApp/build/dist/wasmJs/developmentExecutable`
-    - Cible JS (plus lente, compatible avec les anciens navigateurs) : `./gradlew :app:webApp:jsBrowserDevelopmentRun`
+    - Cible JS (plus lente, compatible avec les anciens navigateurs) : `gradle :app:webApp:jsBrowserDevelopmentRun`
 - Application iOS : ouvrez le répertoire [/app/iosApp](./app/iosApp) dans Xcode et exécutez-la depuis celui-ci.
 
 ### Exécution des tests
 
 Utilisez le bouton d'exécution dans la marge de l'éditeur de votre IDE, ou exécutez les tests via les tâches Gradle :
 
-- Tests Android : `./gradlew :app:shared:testAndroidHostTest`
-- Tests Desktop : `./gradlew :app:shared:jvmTest`
-- Tests serveur : `./gradlew :server:test`
+- Tests Android : `gradle :app:shared:testAndroidHostTest`
+- Tests Desktop : `gradle :app:shared:jvmTest`
+- Tests serveur : `gradle :server:test`
 - Tests Web :
-    - Cible Wasm : `./gradlew :app:shared:wasmJsTest`
-    - Cible JS : `./gradlew :app:shared:jsTest`
-- Tests iOS : `./gradlew :app:shared:iosSimulatorArm64Test`
+    - Cible Wasm : `gradle :app:shared:wasmJsTest`
+    - Cible JS : `gradle :app:shared:jsTest`
+- Tests iOS : `gradle :app:shared:iosSimulatorArm64Test`
 
 ---
 
 ### Ajouter des options au démon Gradle
 
 - [Spécifier un fournisseur de JVM](https://docs.gradle.org/current/userguide/gradle_daemon.html#sec:specifying_a_jvm_vendor_and_version_for_the_daemon)
-  `./gradlew updateDaemonJvm --jvm-version=21 --jvm-vendor=microsoft`
+  `gradle updateDaemonJvm --jvm-version=25 --jvm-vendor=microsoft`
 
 ---
 
