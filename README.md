@@ -1,69 +1,67 @@
-| [English](README.md) |  [中文](README.zh.md) | [Français](README.fr.md) | [Русский](README.ru.md) | [Español](README.es.md) |
+| [English](README.en.md) | [中文](README.md) | [Français](README.fr.md) | [Русский](README.ru.md) | [Español](README.es.md) |
 
-This is a Kotlin Multiplatform project targeting Android, iOS, Web, Desktop (JVM), Server.
+这是一个 Kotlin Multiplatform 项目，目标平台包括 Android、iOS、Web、Desktop（JVM）、Server。
 
-* [/app/iosApp](./app/iosApp/iosApp) contains an iOS application. Even if you’re sharing your UI with Compose
-  Multiplatform,
-  you need this entry point for your iOS app. This is also where you should add SwiftUI code for your project.
+* [/app/iosApp](./app/iosApp/iosApp) 包含 iOS 应用。即使你使用 Compose Multiplatform 共享 UI，
+  仍然需要这个入口作为 iOS 应用的起点。你也可以在这里添加项目的 SwiftUI 代码。
 
-* [/app/shared](./app/shared/src) is for code that will be shared across your Compose Multiplatform applications.
-  It contains several subfolders:
-    - [commonMain](./app/shared/src/commonMain/kotlin) is for code that’s common for all targets.
-    - Other folders are for Kotlin code that will be compiled for only the platform indicated in the folder name.
-      For example, if you want to use Apple’s CoreCrypto for the iOS part of your Kotlin app,
-      the [iosMain](./app/shared/src/iosMain/kotlin) folder would be the right place for such calls.
-      Similarly, if you want to edit the Desktop (JVM) specific part, the [jvmMain](./app/shared/src/jvmMain/kotlin)
-      folder is the appropriate location.
+* [/app/shared](./app/shared/src) 用于跨 Compose Multiplatform 应用共享的代码。
+  它包含若干子文件夹：
+    - [commonMain](./app/shared/src/commonMain/kotlin) 用于所有平台共享的代码。
+    - 其他文件夹用于只针对文件夹名称所示平台编译的 Kotlin 代码。
+      例如，如果你想在 Kotlin 应用的 iOS 部分使用 Apple 的 CoreCrypto，
+      [iosMain](./app/shared/src/iosMain/kotlin) 文件夹就是放置此类调用的合适位置。
+      同理，如果你想编辑 Desktop（JVM）专属部分，[jvmMain](./app/shared/src/jvmMain/kotlin)
+      文件夹则是相应的位置。
 
-* [/core](./core/src) is for the code that will be shared between all targets in the project.
-  The most important subfolder is [commonMain](./core/src/commonMain/kotlin). If preferred, you
-  can add code to the platform-specific folders here too.
+* [/core](./core/src) 用于项目中所有目标平台共享的代码。
+  最重要的子文件夹是 [commonMain](./core/src/commonMain/kotlin)。如果愿意，
+  你也可以在此添加平台专属文件夹中的代码。
 
-* [/server](./server/src/main/kotlin) is for the Ktor server application.
+* [/server](./server/src/main/kotlin) 用于 Ktor 服务端应用。
 
-### Running the apps
+### 运行应用
 
-Use the run configurations provided by the run widget in your IDE's toolbar. You can also use these commands and
-options:
+使用 IDE 工具栏中运行控件提供的运行配置。你也可以直接使用以下命令和参数：
 
-- Android app: `gradle :app:androidApp:assembleDebug`
-- Desktop app:
-    - Hot reload: `gradle :app:desktopApp:hotRun --auto`
-    - Standard run: `gradle :app:desktopApp:run`
-- Server: `gradle :server:run`
-- Web app:
-    - Wasm target (faster, modern browsers): `gradle :app:webApp:wasmJsBrowserDevelopmentRun`
-    - Generate artifacts: `gradle :app:webApp:wasmJsBrowserDevelopmentExecutableDistribution`
-      - The generated artifacts are in the directory: `app/webApp/build/dist/wasmJs/developmentExecutable`
-    - JS target (slower, supports older browsers): `gradle :app:webApp:jsBrowserDevelopmentRun`
-- iOS app: open the [/app/iosApp](./app/iosApp) directory in Xcode and run it from there.
+- Android 应用：`gradle :app:androidApp:assembleDebug`
+- Desktop 应用：
+    - 热重载：`gradle :app:desktopApp:hotRun --auto`
+    - 标准运行：`gradle :app:desktopApp:run`
+- 服务端：`gradle :server:run`
+- Web 应用：
+    - Wasm 目标（更快，现代浏览器）：`gradle :app:webApp:wasmJsBrowserDevelopmentRun`
+    - 生成产物：`gradle :app:webApp:wasmJsBrowserDevelopmentExecutableDistribution`
+      - 生成的产物位于目录：`app/webApp/build/dist/wasmJs/developmentExecutable`
+    - JS 目标（较慢，支持旧版浏览器）：`gradle :app:webApp:jsBrowserDevelopmentRun`
+- iOS 应用：在 Xcode 中打开 [/app/iosApp](./app/iosApp) 目录，并从那里运行。
 
-### Running tests
+### 运行测试
 
-Use the run button in your IDE's editor gutter, or run tests using Gradle tasks:
+使用 IDE 编辑器行号槽中的运行按钮，或使用 Gradle 任务运行测试：
 
-- Android tests: `gradle :app:shared:testAndroidHostTest`
-- Desktop tests: `gradle :app:shared:jvmTest`
-- Server tests: `gradle :server:test`
-- Web tests:
-    - Wasm target: `gradle :app:shared:wasmJsTest`
-    - JS target: `gradle :app:shared:jsTest`
-- iOS tests: `gradle :app:shared:iosSimulatorArm64Test`
+- Android 测试：`gradle :app:shared:testAndroidHostTest`
+- Desktop 测试：`gradle :app:shared:jvmTest`
+- 服务端测试：`gradle :server:test`
+- Web 测试：
+    - Wasm 目标：`gradle :app:shared:wasmJsTest`
+    - JS 目标：`gradle :app:shared:jsTest`
+- iOS 测试：`gradle :app:shared:iosSimulatorArm64Test`
 
 ---
 
-### Add Gradle Daemon options
+### 添加 Gradle Daemon 选项
 
-- [Specifying a JVM vendor](https://docs.gradle.org/current/userguide/gradle_daemon.html#sec:specifying_a_jvm_vendor_and_version_for_the_daemon)
+- [指定 JVM 厂商](https://docs.gradle.org/current/userguide/gradle_daemon.html#sec:specifying_a_jvm_vendor_and_version_for_the_daemon)
   `gradle updateDaemonJvm --jvm-version=25 --jvm-vendor=microsoft`
 
 ---
 
-Learn more
-about [Kotlin Multiplatform](https://www.jetbrains.com.cn/en-us/help/kotlin-multiplatform-dev/get-started.html),
-[Compose Multiplatform](https://github.com/JetBrains/compose-multiplatform/#compose-multiplatform),
+了解更多关于
+[Kotlin Multiplatform](https://www.jetbrains.com.cn/en-us/help/kotlin-multiplatform-dev/get-started.html)、
+[Compose Multiplatform](https://github.com/JetBrains/compose-multiplatform/#compose-multiplatform)、
 [Kotlin/Wasm](https://kotl.in/wasm/)…
 
-We would appreciate your feedback on Compose/Web and Kotlin/Wasm in the public Slack
-channel [#compose-web](https://slack-chats.kotlinlang.org/c/compose-web).
-If you face any issues, please report them on [YouTrack](https://youtrack.jetbrains.com/newIssue?project=CMP).
+如果你对 Compose/Web 和 Kotlin/Wasm 有任何反馈，欢迎在公共 Slack 频道
+[#compose-web](https://slack-chats.kotlinlang.org/c/compose-web) 中交流。
+如果遇到任何问题，请在 [YouTrack](https://youtrack.jetbrains.com/newIssue?project=CMP) 上反馈。
