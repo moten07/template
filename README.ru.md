@@ -1,4 +1,4 @@
-| [English](README.md) |  [中文](README.zh.md) | [Français](README.fr.md) | [Русский](README.ru.md) | [Español](README.es.md) |
+| [English](README.en.md) | [中文](README.md) | [Français](README.fr.md) | [Русский](README.ru.md) | [Español](README.es.md) |
 
 Это проект Kotlin Multiplatform с поддержкой платформ Android, iOS, Web, Desktop (JVM) и Server,
 собираемый с помощью **Kotlin Toolchain** (`project.yaml` + `module.yaml`, без Gradle).

@@ -1,4 +1,4 @@
-| [English](README.md) |  [中文](README.zh.md) | [Français](README.fr.md) | [Русский](README.ru.md) | [Español](README.es.md) |
+| [English](README.en.md) | [中文](README.md) | [Français](README.fr.md) | [Русский](README.ru.md) | [Español](README.es.md) |
 
 Este es un proyecto Kotlin Multiplatform que tiene como objetivo Android, iOS, Web, Desktop (JVM) y Server,
 construido con el **Kotlin Toolchain** (`project.yaml` + `module.yaml`, sin Gradle).
