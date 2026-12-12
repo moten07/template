@@ -1,7 +1,10 @@
 # Project-wide defaults applied by every module.
 settings:
   kotlin:
-    version: 2.4.0
+    version: 2.5.0
+  compose: 
+    enabled: true
+    version: 1.13.0
 
 repositories:
   # maven.google.com is unreachable from some networks (e.g. CN); the Tencent mirror proxies
