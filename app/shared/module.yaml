@@ -11,8 +11,6 @@ settings:
     compileSdk: 36
     minSdk: 24
   compose:
-    enabled: true
-    version: 1.11.1
     resources:
       packageName: com.example.template.resources
       exposedAccessors: true
@@ -20,14 +18,14 @@ settings:
 dependencies:
   - //core: exported
   - $libs.compose.material3
-  - $compose.foundation
-  - $compose.ui
+  - $libs.compose.foundation
+  - $libs.compose.ui
   - $libs.compose.uiToolingPreview
   - $libs.androidx.lifecycle.viewmodelCompose
   - $libs.androidx.lifecycle.runtimeCompose
 
 dependencies@js:
-  - $libs.wrappers.browser
+  - $libs.kotlin.browser
 
 test-dependencies:
   - $libs.kotlin.test

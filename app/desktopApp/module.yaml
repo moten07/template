@@ -8,9 +8,6 @@ apply:
 settings:
   jvm:
     mainClass: com.example.template.MainKt
-  compose:
-    enabled: true
-    version: 1.11.1
 
 dependencies:
   - //app/shared
