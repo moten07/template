@@ -1,0 +1,25 @@
+# Android 构建产物
+
+# Gradle files
+.gradle/
+build/
+
+# Android Studio generated files and folders
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+output.json
+
+# Keystore files
+*.jks
+*.keystore
+
+# Google Services (e.g. APIs or Firebase)
+google-services.json
+
+# Crashlytics plugin 生成文件
+com_crashlytics_export_strings.xml
+crashlytics.properties
+crashlytics-build.properties
+fabric.properties

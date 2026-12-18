@@ -1,0 +1,7 @@
+# Desktop (JVM) 相关忽略项
+
+# Compose Desktop 打包产物
+*.dmg
+*.msi
+*.deb
+*.app

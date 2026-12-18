@@ -1,0 +1,20 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "CMP HarmonyOS 应用"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "CMP HarmonyOS 应用入口"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "CMP"
+    },
+    {
+      "name": "vibrate_permission_reason",
+      "value": "用于触控反馈功能"
+    }
+  ]
+}

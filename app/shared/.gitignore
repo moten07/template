@@ -1,0 +1,5 @@
+# 共享模块（Kotlin Multiplatform）相关忽略项
+
+# Android NDK 与 CMake 构建产物
+.externalNativeBuild/
+.cxx/
