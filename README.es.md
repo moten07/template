@@ -1,69 +1,60 @@
-| [English](README.en.md) | [中文](README.md) | [Français](README.fr.md) | [Русский](README.ru.md) | [Español](README.es.md) |
+[English](README.en.md) | [中文](README.md) | [Français](README.fr.md) | [Русский](README.ru.md) | [Español](README.es.md)
 
-Este es un proyecto Kotlin Multiplatform que tiene como objetivo Android, iOS, Web, Desktop (JVM) y Server.
+Diferencia respecto a las otras ramas: esta es la rama Gradle y usa el Gradle Wrapper. La rama kotlinToolchain usa Kotlin Toolchain con `./kotlin`, mientras que la rama cpf usa artefactos CPF y admite HarmonyOS.
 
-* [/app/iosApp](./app/iosApp/iosApp) contiene una aplicación iOS. Incluso si compartes tu UI con Compose
-  Multiplatform, necesitas este punto de entrada para tu app iOS. Aquí también es donde debes añadir
-  el código SwiftUI de tu proyecto.
+Este es un proyecto Kotlin Multiplatform + Compose Multiplatform dirigido a Android, iOS, Web (JS/Wasm), Desktop (JVM) y un servidor Ktor.
 
-* [/app/shared](./app/shared/src) es para el código que se compartirá entre tus aplicaciones Compose Multiplatform.
-  Contiene varias subcarpetas:
-    - [commonMain](./app/shared/src/commonMain/kotlin) es para el código común a todos los objetivos.
-    - Las demás carpetas son para código Kotlin que se compilará solo para la plataforma indicada en el nombre
-      de la carpeta. Por ejemplo, si quieres usar CoreCrypto de Apple en la parte iOS de tu app Kotlin,
-      la carpeta [iosMain](./app/shared/src/iosMain/kotlin) es el lugar adecuado para tales llamadas.
-      De manera similar, si quieres editar la parte específica de Desktop (JVM), la carpeta
-      [jvmMain](./app/shared/src/jvmMain/kotlin) es la ubicación apropiada.
+El paquete raíz es `com.example.template`. Las versiones principales son Kotlin `2.5.0`, Compose Multiplatform `1.13.0`, Material3 `1.13.0`, Ktor `3.6.2` y AGP `9.4.0`; Android usa compile/target SDK `37` y min SDK `24`.
 
-* [/core](./core/src) es para el código que se compartirá entre todos los objetivos del proyecto.
-  La subcarpeta más importante es [commonMain](./core/src/commonMain/kotlin). Si lo prefieres, también
-  puedes añadir código a las carpetas específicas de plataforma aquí.
+## Módulos
 
-* [/server](./server/src/main/kotlin) es para la aplicación de servidor Ktor.
+- [`app/iosApp`](./app/iosApp) contiene el punto de entrada Swift/UIKit para iOS; ábrelo en Xcode.
+- [`app/shared`](./app/shared/src) contiene la UI Compose y la lógica compartida. `commonMain` es común; las carpetas de plataforma contienen código específico.
+- [`core`](./core/src) contiene la lógica de negocio Kotlin compartida, principalmente en `commonMain`.
+- [`server`](./server/src/main/kotlin) contiene la aplicación de servidor Ktor.
+- [`app/androidApp`](./app/androidApp) y [`app/desktopApp`](./app/desktopApp) son las aplicaciones contenedoras de Android y Desktop.
+- [`app/webApp`](./app/webApp) contiene los puntos de entrada Web JS/Wasm.
 
-### Ejecutar las aplicaciones
+## Ejecutar las aplicaciones
 
-Usa las configuraciones de ejecución proporcionadas por el widget de ejecución en la barra de herramientas de tu IDE.
-También puedes usar estos comandos y opciones:
+Usa `./gradlew` en Linux/macOS y `gradlew.bat` en Windows.
 
-- Aplicación Android: `gradle :app:androidApp:assembleDebug`
-- Aplicación Desktop:
-    - Recarga en caliente: `gradle :app:desktopApp:hotRun --auto`
-    - Ejecución estándar: `gradle :app:desktopApp:run`
-- Servidor: `gradle :server:run`
-- Aplicación Web:
-    - Objetivo Wasm (más rápido, navegadores modernos): `gradle :app:webApp:wasmJsBrowserDevelopmentRun`
-    - Generar artefactos: `gradle :app:webApp:wasmJsBrowserDevelopmentExecutableDistribution`
-      - Los artefactos generados están en el directorio: `app/webApp/build/dist/wasmJs/developmentExecutable`
-    - Objetivo JS (más lento, soporta navegadores antiguos): `gradle :app:webApp:jsBrowserDevelopmentRun`
-- Aplicación iOS: abre el directorio [/app/iosApp](./app/iosApp) en Xcode y ejecútala desde allí.
+- Android: `./gradlew :app:androidApp:assembleDebug`
+- Desktop: `./gradlew :app:desktopApp:run`
+- Recarga en caliente de Desktop: `./gradlew :app:desktopApp:hotRun --auto`
+- Servidor: `./gradlew :server:run`
+- Web Wasm: `./gradlew :app:webApp:wasmJsBrowserDevelopmentRun`
+- Web JS: `./gradlew :app:webApp:jsBrowserDevelopmentRun`
+- iOS: abre [`app/iosApp`](./app/iosApp) en Xcode.
 
-### Ejecutar las pruebas
+Genera artefactos de desarrollo Wasm con:
 
-Usa el botón de ejecución en la barra lateral del editor de tu IDE, o ejecuta las pruebas con tareas de Gradle:
+```bash
+./gradlew :app:webApp:wasmJsBrowserDevelopmentExecutableDistribution
+```
 
-- Pruebas Android: `gradle :app:shared:testAndroidHostTest`
-- Pruebas Desktop: `gradle :app:shared:jvmTest`
-- Pruebas del servidor: `gradle :server:test`
-- Pruebas Web:
-    - Objetivo Wasm: `gradle :app:shared:wasmJsTest`
-    - Objetivo JS: `gradle :app:shared:jsTest`
-- Pruebas iOS: `gradle :app:shared:iosSimulatorArm64Test`
+Los artefactos se escriben en `app/webApp/build/dist/wasmJs/developmentExecutable`.
 
----
+## Ejecutar pruebas
 
-### Añadir opciones del Gradle Daemon
+- Android: `./gradlew :app:shared:testAndroidHostTest`
+- Desktop/JVM: `./gradlew :app:shared:jvmTest`
+- Servidor: `./gradlew :server:test`
+- Web Wasm: `./gradlew :app:shared:wasmJsTest`
+- Web JS: `./gradlew :app:shared:jsTest`
+- iOS: `./gradlew :app:shared:iosSimulatorArm64Test`
 
-- [Especificar un proveedor de JVM](https://docs.gradle.org/current/userguide/gradle_daemon.html#sec:specifying_a_jvm_vendor_and_version_for_the_daemon)
-  `gradle updateDaemonJvm --jvm-version=25 --jvm-vendor=microsoft`
+Ejecuta una clase o método JVM específico con `--tests`:
 
----
+```bash
+./gradlew :app:shared:jvmTest --tests "com.example.template.MyTest"
+./gradlew :server:test --tests "com.example.template.MyServerTest"
+```
 
-Conoce más
-sobre [Kotlin Multiplatform](https://www.jetbrains.com.cn/en-us/help/kotlin-multiplatform-dev/get-started.html),
-[Compose Multiplatform](https://github.com/JetBrains/compose-multiplatform/#compose-multiplatform),
-[Kotlin/Wasm](https://kotl.in/wasm/)…
+## Notas de compilación
 
-Agradecemos tus comentarios sobre Compose/Web y Kotlin/Wasm en el canal público de Slack
-[#compose-web](https://slack-chats.kotlinlang.org/c/compose-web).
-Si encuentras algún problema, repórtalo en [YouTrack](https://youtrack.jetbrains.com/newIssue?project=CMP).
+El Gradle Wrapper es `9.9.3`. El daemon de Gradle usa JDK `25` mediante `gradle/gradle-daemon-jvm.properties`; usa `./gradlew updateDaemonJvm` en vez de editar el archivo generado.
+
+`local.properties` contiene la ruta local del SDK de Android y está ignorado por Git; no lo confirmes en el repositorio.
+
+Consulta [AGENTS.md](./AGENTS.md), [Kotlin Multiplatform](https://kotlinlang.org/docs/multiplatform/get-started.html), [Compose Multiplatform](https://github.com/JetBrains/compose-multiplatform) y [Kotlin/Wasm](https://kotl.in/wasm/) para obtener más información.
