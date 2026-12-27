@@ -1,61 +1,51 @@
-| [English](README.en.md) | [中文](README.md) | [Français](README.fr.md) | [Русский](README.ru.md) | [Español](README.es.md) |
+[English](README.en.md) | [中文](README.md) | [Français](README.fr.md) | [Русский](README.ru.md) | [Español](README.es.md)
 
-这是一个 Kotlin Multiplatform 项目，目标平台包括 Android、iOS、Web、Desktop（JVM）、Server，
-使用 **Kotlin Toolchain** 构建（`project.yaml` + `module.yaml`，无 Gradle）。
+当前与其他分支的差别：这是 Kotlin Toolchain 分支，使用 `project.yaml`、`module.yaml` 和根目录 `./kotlin` 构建，不使用 Gradle；template 分支使用 Gradle Wrapper，cpf 分支使用 Gradle 与 CPF 制品并支持 HarmonyOS。
 
-* [/app/iosApp](./app/iosApp/src) 包含 iOS 应用。即使你使用 Compose Multiplatform 共享 UI，
-  仍然需要这个入口作为 iOS 应用的起点。你也可以在这里添加项目的 SwiftUI 代码。
+这是一个 Kotlin Multiplatform + Compose Multiplatform 工程，目标平台包括 Android、iOS、Web（JS/Wasm）、Desktop（JVM）和 Ktor Server。
 
-* [/app/shared](./app/shared/src) 用于跨 Compose Multiplatform 应用共享的代码。
-  它包含若干子文件夹：
-    - [src](./app/shared/src) 用于所有平台共享的代码。
-    - 其他 `src@<platform>` 文件夹用于只针对文件夹名称所示平台编译的 Kotlin 代码。
-      例如，如果你想在 Kotlin 应用的 iOS 部分使用 Apple 的 CoreCrypto，
-      [src@ios](./app/shared/src@ios) 文件夹就是放置此类调用的合适位置。
-      同理，如果你想编辑 Desktop（JVM）专属部分，[src@jvm](./app/shared/src@jvm)
-      文件夹则是相应的位置。
+核心版本为 Kotlin `2.5.0`、Compose Multiplatform `1.13.0`、Material3 `1.13.0`、Ktor `3.6.2`；Android SDK 为 compile/target 37、min 24。包名根为 `com.example.template`。
 
-* [/core](./core/src) 用于项目中所有目标平台共享的代码。
-  最重要的子文件夹是 [src](./core/src)。如果愿意，
-  你也可以在此添加平台专属文件夹（`src@jvm` 等）中的代码。
+## 模块
 
-* [/server](./server/src/main/kotlin) 用于 Ktor 服务端应用。
+- [`app/iosApp`](./app/iosApp/src) 包含 iOS Swift入口，Xcode 工程为 `app/iosApp/module.xcodeproj`。
+- [`app/shared`](./app/shared/src) 包含公共 Compose UI 与应用逻辑；公共源码位于 `src`，平台源码位于 `src@<platform>`。
+- [`app/webUi`](./app/webUi) 包含 JS/Wasm 公共 Web UI 与字体资源。
+- [`app/webApp`](./app/webApp) 是 Wasm Web 入口；[`app/webAppJs`](./app/webAppJs) 是 JS Web 入口。
+- [`core`](./core/src) 包含跨平台纯 Kotlin 业务逻辑。
+- [`server`](./server) 包含 Ktor 服务端应用。
+- [`app/androidApp`](./app/androidApp) 和 [`app/desktopApp`](./app/desktopApp) 分别是 Android 与 Desktop 壳工程。
 
-### 运行应用
+## 运行应用
 
-使用 IDE 工具栏中运行控件提供的运行配置。你也可以直接使用以下命令和参数（均通过仓库内的 `./kotlin` 包装脚本）：
+Linux/macOS 使用 `./kotlin`，Windows 使用 `kotlin.bat`。
 
-- Android 应用：`./kotlin package -m androidApp`（签名 release AAB）
-- Desktop 应用：
-    - 热重载：`./kotlin run -m desktopApp --compose-hot-reload`（或在 IDE 中运行）
-    - 标准运行：`./kotlin run -m desktopApp`
-- 服务端：`./kotlin run -m server`
-- Web 应用：
-    - Wasm 目标（更快，现代浏览器）：`./kotlin run -m webApp`
-    - 生成产物：`./kotlin build -m webApp`
-      - 生成的产物位于 `app/webApp/build/tasks/` 目录（命令会打印具体路径）
-    - JS 目标（较慢，支持旧版浏览器）：`./kotlin build -m webAppJs`，
-      然后在浏览器页面中打开 `app/webAppJs/build/tasks/` 下生成的 `.mjs`（CLI 暂不能直接启动 JS 应用）
-- iOS 应用：在 Xcode 中打开 [/app/iosApp/module.xcodeproj](./app/iosApp/module.xcodeproj) 并从那里运行，
-  或执行 `./kotlin run -m iosApp`。
+- Android 签名 Release AAB：`./kotlin package -m androidApp`
+- Desktop 标准运行：`./kotlin run -m desktopApp`
+- Desktop 热重载：`./kotlin run -m desktopApp --compose-hot-reload`
+- Server：`./kotlin run -m server`
+- Web Wasm：`./kotlin run -m webApp`
+- Web JS：`./kotlin build -m webAppJs`，然后打开 `app/webAppJs/build/tasks/` 中生成的 `.mjs`
+- iOS：在 Xcode 中打开 `app/iosApp/module.xcodeproj`，或执行 `./kotlin run -m iosApp`
 
-### 运行测试
+查看模块与依赖：
 
-使用 IDE 编辑器行号槽中的运行按钮，或通过 CLI 运行测试：
+```bash
+./kotlin show modules
+./kotlin show dependencies
+```
+
+## 运行测试
 
 - 全部测试：`./kotlin test`
-- 单个模块：`./kotlin test -m shared`、`./kotlin test -m server` …
+- shared 模块：`./kotlin test -m shared`
+- server 模块：`./kotlin test -m server`
+- 所有测试与检查：`./kotlin check`
 
-所有模块的测试与检查也可以用 `./kotlin check` 一起运行。
+## 构建说明
 
----
+构建配置集中在 `project.yaml`、各模块的 `module.yaml`、根目录 `libs.versions.toml` 和 `common.module-template.yaml`。
 
-了解更多关于
-[Kotlin Multiplatform](https://www.jetbrains.com.cn/en-us/help/kotlin-multiplatform-dev/get-started.html)、
-[Compose Multiplatform](https://github.com/JetBrains/compose-multiplatform/#compose-multiplatform)、
-[Kotlin/Wasm](https://kotl.in/wasm/)、
-[Kotlin Toolchain](https://kotlin-toolchain.org/dev/)…
+Compose 资源位于 `app/shared/composeResources` 与 `app/webUi/composeResources`。Android 签名使用 `app/androidApp/keystore.properties` 和 `release.keystore`，这两个本地文件不要提交。
 
-如果你对 Compose/Web 和 Kotlin/Wasm 有任何反馈，欢迎在公共 Slack 频道
-[#compose-web](https://slack-chats.kotlinlang.org/c/compose-web) 中交流。
-如果遇到任何问题，请在 [YouTrack](https://youtrack.jetbrains.com/newIssue?project=CMP) 上反馈。
+更多内容见 [AGENTS.md](./AGENTS.md) 和 [Kotlin Toolchain](https://kotlin-toolchain.org/dev/)。

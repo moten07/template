@@ -1,63 +1,51 @@
-| [English](README.en.md) | [中文](README.md) | [Français](README.fr.md) | [Русский](README.ru.md) | [Español](README.es.md) |
+[English](README.en.md) | [中文](README.md) | [Français](README.fr.md) | [Русский](README.ru.md) | [Español](README.es.md)
 
-This is a Kotlin Multiplatform project targeting Android, iOS, Web, Desktop (JVM), Server, built with the
-**Kotlin Toolchain** (`project.yaml` + `module.yaml`, no Gradle).
+Difference from the other branches: this is the Kotlin Toolchain branch, built with `project.yaml`, `module.yaml`, and the checked-in `./kotlin` command. The Gradle branch uses Gradle Wrapper, while the cpf branch uses Gradle with CPF artifacts and supports HarmonyOS.
 
-* [/app/iosApp](./app/iosApp/src) contains an iOS application. Even if you’re sharing your UI with Compose
-  Multiplatform,
-  you need this entry point for your iOS app. This is also where you should add SwiftUI code for your project.
+This is a Kotlin Multiplatform + Compose Multiplatform project targeting Android, iOS, Web (JS/Wasm), Desktop (JVM), and a Ktor server.
 
-* [/app/shared](./app/shared/src) is for code that will be shared across your Compose Multiplatform applications.
-  It contains several subfolders:
-    - [src](./app/shared/src) is for code that’s common for all targets.
-    - Other `src@<platform>` folders are for Kotlin code that will be compiled for only the platform indicated in
-      the folder name. For example, if you want to use Apple’s CoreCrypto for the iOS part of your Kotlin app,
-      the [src@ios](./app/shared/src@ios) folder would be the right place for such calls.
-      Similarly, if you want to edit the Desktop (JVM) specific part, the [src@jvm](./app/shared/src@jvm)
-      folder is the appropriate location.
+Core versions are Kotlin `2.5.0`, Compose Multiplatform `1.13.0`, Material3 `1.13.0`, and Ktor `3.6.2`; Android uses compile/target SDK `37` and min SDK `24`. The namespace is `com.example.template`.
 
-* [/core](./core/src) is for the code that will be shared between all targets in the project.
-  The most important subfolder is [src](./core/src). If preferred, you
-  can add code to the platform-specific folders (`src@jvm`, …) here too.
+## Modules
 
-* [/server](./server/src/main/kotlin) is for the Ktor server application.
+- [`app/iosApp`](./app/iosApp/src) contains the iOS app; the Xcode project is `app/iosApp/module.xcodeproj`.
+- [`app/shared`](./app/shared/src) contains shared Compose UI and application logic. Common source is under `src`; platform source is under `src@<platform>`.
+- [`app/webUi`](./app/webUi) contains shared JS/Wasm web UI and font resources.
+- [`app/webApp`](./app/webApp) is the Wasm entry; [`app/webAppJs`](./app/webAppJs) is the JS entry.
+- [`core`](./core/src) contains shared Kotlin business logic.
+- [`server`](./server) contains the Ktor server.
+- [`app/androidApp`](./app/androidApp) and [`app/desktopApp`](./app/desktopApp) are the Android and Desktop shells.
 
-### Running the apps
+## Run the applications
 
-Use the run configurations provided by the run widget in your IDE's toolbar. You can also use these commands and
-options (all via the checked-in `./kotlin` wrapper):
+Use `./kotlin` on Linux/macOS and `kotlin.bat` on Windows.
 
-- Android app: `./kotlin package -m androidApp` (signed release AAB)
-- Desktop app:
-    - Hot reload: `./kotlin run -m desktopApp --compose-hot-reload` (or from the IDE)
-    - Standard run: `./kotlin run -m desktopApp`
+- Android signed release AAB: `./kotlin package -m androidApp`
+- Desktop: `./kotlin run -m desktopApp`
+- Desktop hot reload: `./kotlin run -m desktopApp --compose-hot-reload`
 - Server: `./kotlin run -m server`
-- Web app:
-    - Wasm target (faster, modern browsers): `./kotlin run -m webApp`
-    + Generate artifacts: `./kotlin build -m webApp`
-      +  The generated artifacts are under `app/webApp/build/tasks/` (the command prints the path)
-    - JS target (slower, supports older browsers): `./kotlin build -m webAppJs`, then open the produced
-      `.mjs` from `app/webAppJs/build/tasks/` in a browser page (JS apps cannot be launched by the CLI yet)
-- iOS app: open [/app/iosApp/module.xcodeproj](./app/iosApp/module.xcodeproj) in Xcode and run it from there,
-  or `./kotlin run -m iosApp`.
+- Web Wasm: `./kotlin run -m webApp`
+- Web JS: `./kotlin build -m webAppJs`, then open the generated `.mjs` under `app/webAppJs/build/tasks/`
+- iOS: open `app/iosApp/module.xcodeproj` in Xcode or run `./kotlin run -m iosApp`
 
-### Running tests
+List modules and dependencies:
 
-Use the run button in your IDE's editor gutter, or run tests via the CLI:
+```bash
+./kotlin show modules
+./kotlin show dependencies
+```
+
+## Run tests
 
 - All tests: `./kotlin test`
-- One module: `./kotlin test -m shared`, `./kotlin test -m server`, …
+- shared module: `./kotlin test -m shared`
+- server module: `./kotlin test -m server`
+- Tests and checks together: `./kotlin check`
 
-Tests and checks for every module can also be run together with `./kotlin check`.
+## Build notes
 
----
+Build configuration is in `project.yaml`, module `module.yaml` files, root `libs.versions.toml`, and `common.module-template.yaml`.
 
-Learn more
-about [Kotlin Multiplatform](https://www.jetbrains.com.cn/en-us/help/kotlin-multiplatform-dev/get-started.html),
-[Compose Multiplatform](https://github.com/JetBrains/compose-multiplatform/#compose-multiplatform),
-[Kotlin/Wasm](https://kotl.in/wasm/),
-the [Kotlin Toolchain](https://kotlin-toolchain.org/dev/)…
+Compose resources are under `app/shared/composeResources` and `app/webUi/composeResources`. Android signing uses `app/androidApp/keystore.properties` and `release.keystore`; do not commit those local files.
 
-We would appreciate your feedback on Compose/Web and Kotlin/Wasm in the public Slack
-channel [#compose-web](https://slack-chats.kotlinlang.org/c/compose-web).
-If you face any issues, please report them on [YouTrack](https://youtrack.jetbrains.com/newIssue?project=CMP).
+See [AGENTS.md](./AGENTS.md) and [Kotlin Toolchain](https://kotlin-toolchain.org/dev/) for more information.

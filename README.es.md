@@ -1,63 +1,51 @@
-| [English](README.en.md) | [中文](README.md) | [Français](README.fr.md) | [Русский](README.ru.md) | [Español](README.es.md) |
+[English](README.en.md) | [中文](README.md) | [Français](README.fr.md) | [Русский](README.ru.md) | [Español](README.es.md)
 
-Este es un proyecto Kotlin Multiplatform que tiene como objetivo Android, iOS, Web, Desktop (JVM) y Server,
-construido con el **Kotlin Toolchain** (`project.yaml` + `module.yaml`, sin Gradle).
+Diferencia respecto a las otras ramas: esta es la rama Kotlin Toolchain y usa `project.yaml`, `module.yaml` y el comando `./kotlin`. La rama Gradle usa el Gradle Wrapper, mientras que la rama cpf usa Gradle con artefactos CPF y admite HarmonyOS.
 
-* [/app/iosApp](./app/iosApp/src) contiene una aplicación iOS. Incluso si compartes tu UI con Compose
-  Multiplatform, necesitas este punto de entrada para tu app iOS. Aquí también es donde debes añadir
-  el código SwiftUI de tu proyecto.
+Este es un proyecto Kotlin Multiplatform + Compose Multiplatform dirigido a Android, iOS, Web (JS/Wasm), Desktop (JVM) y un servidor Ktor.
 
-* [/app/shared](./app/shared/src) es para el código que se compartirá entre tus aplicaciones Compose Multiplatform.
-  Contiene varias subcarpetas:
-    - [src](./app/shared/src) es para el código común a todos los objetivos.
-    - Las demás carpetas `src@<platform>` son para código Kotlin que se compilará solo para la plataforma indicada
-      en el nombre de la carpeta. Por ejemplo, si quieres usar CoreCrypto de Apple en la parte iOS de tu app Kotlin,
-      la carpeta [src@ios](./app/shared/src@ios) es el lugar adecuado para tales llamadas.
-      De manera similar, si quieres editar la parte específica de Desktop (JVM), la carpeta
-      [src@jvm](./app/shared/src@jvm) es la ubicación apropiada.
+Las versiones principales son Kotlin `2.5.0`, Compose Multiplatform `1.13.0`, Material3 `1.13.0` y Ktor `3.6.2`; Android usa compile/target SDK `37` y min SDK `24`. El paquete raíz es `com.example.template`.
 
-* [/core](./core/src) es para el código que se compartirá entre todos los objetivos del proyecto.
-  La subcarpeta más importante es [src](./core/src). Si lo prefieres, también
-  puedes añadir código a las carpetas específicas de plataforma (`src@jvm`, …) aquí.
+## Módulos
 
-* [/server](./server/src/main/kotlin) es para la aplicación de servidor Ktor.
+- [`app/iosApp`](./app/iosApp/src) contiene la aplicación iOS; el proyecto Xcode está en `app/iosApp/module.xcodeproj`.
+- [`app/shared`](./app/shared/src) contiene la UI Compose y la lógica compartida. El código común está en `src`; el código de plataforma está en `src@<platform>`.
+- [`app/webUi`](./app/webUi) contiene la UI Web común de JS/Wasm y los recursos de fuente.
+- [`app/webApp`](./app/webApp) es la entrada Wasm; [`app/webAppJs`](./app/webAppJs) es la entrada JS.
+- [`core`](./core/src) contiene la lógica de negocio Kotlin compartida.
+- [`server`](./server) contiene el servidor Ktor.
+- [`app/androidApp`](./app/androidApp) y [`app/desktopApp`](./app/desktopApp) son las aplicaciones contenedoras de Android y Desktop.
 
-### Ejecutar las aplicaciones
+## Ejecutar las aplicaciones
 
-Usa las configuraciones de ejecución proporcionadas por el widget de ejecución en la barra de herramientas de tu IDE.
-También puedes usar estos comandos y opciones (todos vía el wrapper `./kotlin` del repositorio):
+Usa `./kotlin` en Linux/macOS y `kotlin.bat` en Windows.
 
-- Aplicación Android: `./kotlin package -m androidApp` (AAB de release firmado)
-- Aplicación Desktop:
-    - Recarga en caliente: `./kotlin run -m desktopApp --compose-hot-reload` (o desde el IDE)
-    - Ejecución estándar: `./kotlin run -m desktopApp`
+- Android AAB firmado: `./kotlin package -m androidApp`
+- Desktop: `./kotlin run -m desktopApp`
+- Recarga en caliente de Desktop: `./kotlin run -m desktopApp --compose-hot-reload`
 - Servidor: `./kotlin run -m server`
-- Aplicación Web:
-    - Objetivo Wasm (más rápido, navegadores modernos): `./kotlin run -m webApp`
-    - Generar artefactos: `./kotlin build -m webApp`
-      - Los artefactos generados están bajo `app/webApp/build/tasks/` (el comando imprime la ruta)
-    - Objetivo JS (más lento, soporta navegadores antiguos): `./kotlin build -m webAppJs`, luego abre el `.mjs`
-      generado en `app/webAppJs/build/tasks/` en una página del navegador (la CLI aún no puede lanzar apps JS)
-- Aplicación iOS: abre [/app/iosApp/module.xcodeproj](./app/iosApp/module.xcodeproj) en Xcode y ejecútala desde
-  allí, o usa `./kotlin run -m iosApp`.
+- Web Wasm: `./kotlin run -m webApp`
+- Web JS: `./kotlin build -m webAppJs`, luego abre el `.mjs` generado en `app/webAppJs/build/tasks/`
+- iOS: abre `app/iosApp/module.xcodeproj` en Xcode o ejecuta `./kotlin run -m iosApp`
 
-### Ejecutar las pruebas
+Consulta módulos y dependencias:
 
-Usa el botón de ejecución en la barra lateral del editor de tu IDE, o ejecuta las pruebas con la CLI:
+```bash
+./kotlin show modules
+./kotlin show dependencies
+```
+
+## Ejecutar pruebas
 
 - Todas las pruebas: `./kotlin test`
-- Un solo módulo: `./kotlin test -m shared`, `./kotlin test -m server`, …
+- Módulo shared: `./kotlin test -m shared`
+- Módulo server: `./kotlin test -m server`
+- Pruebas y comprobaciones: `./kotlin check`
 
-Las pruebas y comprobaciones de todos los módulos también pueden ejecutarse con `./kotlin check`.
+## Notas de compilación
 
----
+La configuración está en `project.yaml`, los archivos `module.yaml`, `libs.versions.toml` en la raíz y `common.module-template.yaml`.
 
-Conoce más
-sobre [Kotlin Multiplatform](https://www.jetbrains.com.cn/en-us/help/kotlin-multiplatform-dev/get-started.html),
-[Compose Multiplatform](https://github.com/JetBrains/compose-multiplatform/#compose-multiplatform),
-[Kotlin/Wasm](https://kotl.in/wasm/),
-el [Kotlin Toolchain](https://kotlin-toolchain.org/dev/)…
+Los recursos Compose están en `app/shared/composeResources` y `app/webUi/composeResources`. La firma Android usa `app/androidApp/keystore.properties` y `release.keystore`; no confirmes esos archivos locales en Git.
 
-Agradecemos tus comentarios sobre Compose/Web y Kotlin/Wasm en el canal público de Slack
-[#compose-web](https://slack-chats.kotlinlang.org/c/compose-web).
-Si encuentras algún problema, repórtalo en [YouTrack](https://youtrack.jetbrains.com/newIssue?project=CMP).
+Consulta [AGENTS.md](./AGENTS.md) y [Kotlin Toolchain](https://kotlin-toolchain.org/dev/) para obtener más información.
