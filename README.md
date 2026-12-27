@@ -1,87 +1,72 @@
-这是一个面向 Android、iOS、HarmonyOS、Web、Desktop（JVM）和 Server 的 Kotlin Multiplatform 工程。
+[English](README.en.md) | [中文](README.md)
 
-* [/app/iosApp](./app/iosApp/iosApp) contains an iOS application. Even if you’re sharing your UI with Compose Multiplatform,
-  you need this entry point for your iOS app. This is also where you should add SwiftUI code for your project.
+当前与其他分支的差别：这是 CPF 社区版分支，使用 Gradle 构建，Android、Desktop、JS/Wasm 使用上游制品，Native 与共享元数据使用 CPF 制品，并额外支持 HarmonyOS；template 分支不支持 HarmonyOS，kotlinToolchain 分支改用 Kotlin Toolchain。
 
-* [/app/shared](./app/shared/src) is for code that will be shared across your Compose Multiplatform applications.
-  It contains several subfolders:
-  - [commonMain](./app/shared/src/commonMain/kotlin) is for code that’s common for all targets.
-  - Other folders are for Kotlin code that will be compiled for only the platform indicated in the folder name.
-    For example, if you want to use Apple’s CoreCrypto for the iOS part of your Kotlin app,
-    the [iosMain](./app/shared/src/iosMain/kotlin) folder would be the right place for such calls.
-    Similarly, if you want to edit the Desktop (JVM) specific part, the [jvmMain](./app/shared/src/jvmMain/kotlin)
-    folder is the appropriate location.
+这是一个面向 Android、iOS、HarmonyOS、Web（JS/Wasm）、Desktop（JVM）和 Ktor Server 的 Kotlin Multiplatform + Compose Multiplatform 工程。
 
-* [/app/harmonyApp](./app/harmonyApp) 是 HarmonyOS 应用工程，使用 ArkTS 和 C++ N-API 加载 `app/shared` 编译生成的 Compose 界面。
+核心版本为 Kotlin `2.2.21-1.2.0`、Compose Multiplatform `1.9.2-1.2.0`、Material3 `1.9.2-1.2.0`、Ktor `3.2.3`、AGP `8.11.1`；Android SDK 为 compile/target 37、min 24。
 
-* [/core](./core/src) is for the code that will be shared between all targets in the project.
-  The most important subfolder is [commonMain](./core/src/commonMain/kotlin). If preferred, you
-  can add code to the platform-specific folders here too.
+## 模块
 
-* [/server](./server/src/main/kotlin) is for the Ktor server application.
+- [`app/iosApp`](./app/iosApp/iosApp) 包含 iOS SwiftUI壳，通过 Shared.framework 调用共享 UI。
+- [`app/shared`](./app/shared/src) 包含公共 Compose UI、公共逻辑与 expect/actual。
+- [`app/harmonyApp`](./app/harmonyApp) 包含 HarmonyOS ArkTS + C++ N-API 壳及 Hvigor 工程。
+- [`core`](./core/src) 包含跨平台纯 Kotlin 逻辑。
+- [`server`](./server/src/main/kotlin) 包含 Ktor Server。
+- [`app/androidApp`](./app/androidApp) 和 [`app/desktopApp`](./app/desktopApp) 分别是 Android 与 Desktop 壳工程。
+- [`app/webApp`](./app/webApp) 包含 JS/Wasm Web 入口。
 
-### Running the apps
+## 运行应用
 
-Use the run configurations provided by the run widget in your IDE's toolbar. You can also use these commands and options:
+Linux/macOS 使用 `./gradlew`，Windows 使用 `gradlew.bat`。
 
-- Android app: `./gradlew :app:androidApp:assembleDebug`
-- Desktop app:
-  - Hot reload: `./gradlew :app:desktopApp:hotRun --auto`
-  - Standard run: `./gradlew :app:desktopApp:run`
-- Server: `./gradlew :server:run`
-- Web app:
-  - Wasm target (faster, modern browsers): `./gradlew :app:webApp:wasmJsBrowserDevelopmentRun`
-  - JS target (slower, supports older browsers): `./gradlew :app:webApp:jsBrowserDevelopmentRun`
-- iOS app: open the [/app/iosApp](./app/iosApp) directory in Xcode and run it from there.
+- Android：`./gradlew :app:androidApp:assembleDebug`
+- Desktop 标准运行：`./gradlew :app:desktopApp:run`
+- Desktop 热重载：`./gradlew :app:desktopApp:hotRun --auto`
+- Server：`./gradlew :server:run`
+- Web Wasm：`./gradlew :app:webApp:wasmJsBrowserDevelopmentRun`
+- Web JS：`./gradlew :app:webApp:jsBrowserDevelopmentRun`
+- iOS：在 Xcode 中打开 `app/iosApp`
 
-### HarmonyOS
+## 运行测试
 
-HAP 构建已使用 DevEco Studio `26.0.0.865` 及其附带的 HarmonyOS SDK API 26 验证。工程的 targetSdkVersion 和 compatibleSdkVersion 为 API 20，鸿蒙应用目标为 `arm64-v8a`。Gradle daemon 使用 Amazon JDK 21，具体配置见 `gradle/gradle-daemon-jvm.properties`。
+- Android：`./gradlew :app:shared:testAndroidHostTest`
+- Desktop/JVM：`./gradlew :app:shared:jvmTest`
+- Server：`./gradlew :server:test`
+- Web Wasm：`./gradlew :app:shared:wasmJsTest`
+- Web JS：`./gradlew :app:shared:jsTest`
+- iOS：`./gradlew :app:shared:iosSimulatorArm64Test`
 
-工程使用 CPF Kotlin `2.2.21-1.2.0`、Compose Multiplatform `1.9.2-1.2.0` 和对应的 `@cpf-kmp-cmp/compose`。Android、Desktop、JS 和 Wasm 的消费配置使用上游依赖；Native 目标与共享元数据使用 CPF 依赖。版本选择集中在根目录 `build.gradle.kts`。
+运行单个 JVM 测试类：
 
-在工程根目录执行：
-
-```powershell
-.\gradlew.bat :app:shared:publishDebugBinariesToHarmonyApp
+```bash
+./gradlew :app:shared:jvmTest --tests "com.ctaiot.cmp.SharedLogicDesktopTest"
 ```
 
-该任务将 `libkn.so`、`libkn_api.h` 和处理完成的 Compose 资源发布到 `app/harmonyApp/entry`。Release 使用 `:app:shared:publishReleaseBinariesToHarmonyApp`。两个任务写入同一个宿主目录，生成 HAP 前需要发布对应构建类型的产物。
+## HarmonyOS
 
-使用 DevEco Studio 打开 `app/harmonyApp`，安装 OHPM 依赖，选择 `entry` 模块进行编译。应用 bundleName 为 `com.ctaiot.cmp`，入口为 `EntryAbility`；运行前需要配置签名。
+HarmonyOS 构建分两段：Gradle 发布共享模块产物，Hvigor 构建 HAP。
 
-命令行构建时，在 `app/harmonyApp` 目录执行以下命令，并将 `$devecoPath` 设置为本机 DevEco Studio 的安装目录：
+发布调试或正式二进制：
 
-```powershell
-$devecoPath = "C:/Program Files/Huawei/DevEco Studio"
-$env:JAVA_HOME = "$devecoPath/jbr"
-$env:DEVECO_SDK_HOME = "$devecoPath/sdk"
-$env:Path = "$devecoPath/jbr/bin;$devecoPath/tools/node;$devecoPath/tools/ohpm/bin;$env:Path"
-& "$devecoPath/tools/ohpm/bin/ohpm.bat" install --all
-& "$devecoPath/tools/node/node.exe" "$devecoPath/tools/hvigor/bin/hvigorw.js" --mode module -p module=entry@default -p product=default -p buildMode=debug assembleHap --no-daemon
+```bash
+./gradlew :app:shared:publishDebugBinariesToHarmonyApp
+./gradlew :app:shared:publishReleaseBinariesToHarmonyApp
 ```
 
-未配置 signingConfigs 时，产物为 `entry/build/default/outputs/default/entry-default-unsigned.hap`。配置签名并连接设备后，可以在 DevEco Studio 中运行 `entry` 模块。
+两个任务默认写入 `app/harmonyApp`，可用 `-PharmonyAppPath=...` 指定壳工程路径。产物包括共享库、ABI 公共头和 Compose 资源；这些目录均为生成产物，不要手动修改。
 
-`app/harmonyApp` 由 Hvigor 构建；Gradle 中的共享模块为 `:app:shared`。Android Studio 鸿蒙运行配置中的应用路径填写 `app/harmonyApp`，KMP 模块填写 `app:shared`，发布任务填写 `publishDebugBinariesToHarmonyApp` 或 `publishReleaseBinariesToHarmonyApp`。
+使用 DevEco Studio 打开 `app/harmonyApp`，安装 OHPM 依赖并运行 `entry` 模块。已使用 DevEco Studio `26.0.0.865` 和 HarmonyOS SDK API 26 验证；壳工程 bundleName 为 `com.ctaiot.cmp`，入口为 `EntryAbility`。
 
-### Running tests
+详细的 Windows、macOS、Linux 和 HarmonyOS 环境步骤见：
 
-Use the run button in your IDE's editor gutter, or run tests using Gradle tasks:
+- [`docs/build_win.md`](./docs/build_win.md)
+- [`docs/build_mac.md`](./docs/build_mac.md)
+- [`docs/build_linux.md`](./docs/build_linux.md)
+- [`docs/build_harmony.md`](./docs/build_harmony.md)
 
-- Android tests: `./gradlew :app:shared:testAndroidHostTest`
-- Desktop tests: `./gradlew :app:shared:jvmTest`
-- Server tests: `./gradlew :server:test`
-- Web tests:
-  - Wasm target: `./gradlew :app:shared:wasmJsTest`
-  - JS target: `./gradlew :app:shared:jsTest`
-- iOS tests: `./gradlew :app:shared:iosSimulatorArm64Test`
+## 依赖说明
 
----
+根目录 `build.gradle.kts` 会将 Android/JVM/JS/Wasm 平台的 CPF 版本映射为对应上游制品：Compose 由 `1.9.2-1.2.0` 映射为 `1.9.2`，Lifecycle 由 `2.9.4-1.2.0` 映射为 `2.9.4`，Coroutines 由 `1.10.2-1.0.0` 映射为 `1.10.2`，Kotlin 由 `2.2.21-1.2.0` 映射为 `2.2.21`。Native 与共享元数据保留 CPF 制品。
 
-Learn more about [Kotlin Multiplatform](https://www.jetbrains.com.cn/en-us/help/kotlin-multiplatform-dev/get-started.html),
-[Compose Multiplatform](https://kotlinlang.org/compose-multiplatform/),
-[Kotlin/Wasm](https://kotl.in/wasm/)…
-
-We would appreciate your feedback on Compose/Web and Kotlin/Wasm in the public Slack channel [#compose-web](https://slack-chats.kotlinlang.org/c/compose-web).
-If you face any issues, please report them on [YouTrack](https://youtrack.jetbrains.com/newIssue?project=CMP).
+更多内容见 [AGENTS.md](./AGENTS.md)。

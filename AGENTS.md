@@ -1,25 +1,60 @@
+当前与其他分支的差别：这是 CPF 社区版分支，使用 Gradle 构建，并额外支持 HarmonyOS；Android、Desktop、JS/Wasm 使用上游制品，Native 与共享元数据使用 CPF 制品。template 分支使用普通制品且不支持 HarmonyOS；kotlinToolchain 分支改用 Kotlin Toolchain，不使用 Gradle。
+
 # AGENTS.md
 
-This file provides guidance to CodeBuddy Code when working with code in this repository.
+本文件为此仓库的代理提供构建和源码约定。
 
 ## 项目概况
 
-`Cmpofficial` 是一个 Kotlin Multiplatform + Compose Multiplatform 工程，共享一套 Compose UI，面向 Android、iOS、HarmonyOS、Web（JS/Wasm）、Desktop（JVM）以及 Ktor Server。Kotlin/Compose 使用 CPF 定制发行版（`2.2.21-1.2.0` / `1.9.2-1.2.0`），Android/Desktop/Web 消费上游制品，Native 与共享元数据消费 CPF 制品。
+`Cmpofficial` 是一个 Kotlin Multiplatform + Compose Multiplatform 工程，共享一套 Compose UI，面向 Android、iOS、HarmonyOS、Web（JS/Wasm）、Desktop（JVM）和 Ktor Server。
+
+关键版本与配置：
+
+- Kotlin `2.2.21-1.2.0`，Compose Multiplatform `1.9.2-1.2.0`，Material3 `1.9.2-1.2.0`
+- Lifecycle `2.9.4-1.2.0`，Coroutines `1.10.2-1.0.0`，Ktor `3.2.3`，AGP `8.11.1`
+- Android `compileSdk` / `targetSdk` 为 `37`，`minSdk` 为 `24`
+- Gradle Wrapper 为 `8.14.9`；Daemon JVM 为 `21`
+- 根目录 `gradle/libs.versions.toml` 集中管理依赖版本
+- CPF 制品仓库由 `settings.gradle.kts` 配置；仅匹配 `-[0-9]+.[0-9]+.[0-9]+` 形式的版本后缀
+
+所有构建、运行、测试和打包都通过根目录 `./gradlew` 执行。各平台环境与完整步骤见 `docs/build_win.md`、`docs/build_mac.md`、`docs/build_linux.md` 和 `docs/build_harmony.md`。
+
+## 模块布局
+
+```text
+Cmpofficial/
+├── core/            # 纯公共 Kotlin 逻辑，无 Compose UI
+├── app/
+│   ├── shared/      # Compose UI、公共逻辑与 expect/actual
+│   ├── androidApp/  # Android Activity 壳
+│   ├── desktopApp/  # JVM Desktop 壳
+│   ├── webApp/      # JS/Wasm Web 壳
+│   ├── iosApp/      # SwiftUI 壳，通过 Shared.framework 调用共享 UI
+│   └── harmonyApp/  # ArkTS + C++ N-API 壳及 Hvigor 工程
+└── server/          # Ktor + Netty Server
+```
+
+依赖方向：`server -> core`、`app.shared -> core`，各平台壳依赖 `app.shared` 或加载其产物。不要引入循环依赖；`core` 保持无 Compose。
+
+`app/shared` 支持 `androidLibrary`、`jvm`、`js`、`wasmJs`、`iosArm64`、`iosSimulatorArm64`、`ohosArm64` 和 `ohosX64`。
+
+## 源码约定
+
+- 公共源码位于 `app/shared/src/commonMain` 和 `core/src/commonMain`。
+- 平台专属源码位于对应的 `androidMain`、`iosMain`、`jvmMain`、`jsMain`、`wasmJsMain` 或 `ohosMain`。
+- 测试源码位于 `commonTest`、`androidHostTest`、`jvmTest`、`webTest`、`iosTest` 等源码集。
+- 格式为 UTF-8、LF、4 空格缩进；构建脚本注释使用中文。
+- Compose 资源与 N-API 发布产物不要手动修改。
 
 ## 常用命令
 
-在工程根目录执行，Windows 用 `gradlew.bat`，macOS 与 Linux 用 `./gradlew`。各平台的完整编译步骤与环境准备见：
-
-- Windows：[docs/build_win.md](docs/build_win.md)
-- macOS：[docs/build_mac.md](docs/build_mac.md)
-- Linux：[docs/build_linux.md](docs/build_linux.md)
-- HarmonyOS 电脑：[docs/build_harmony.md](docs/build_harmony.md)
+Windows 使用 `gradlew.bat`，Linux/macOS 使用 `./gradlew`。
 
 ```bash
-# 构建 / 运行
+# 构建或运行
 ./gradlew :app:androidApp:assembleDebug
 ./gradlew :app:desktopApp:run
-./gradlew :app:desktopApp:hotRun --auto        # 热重载
+./gradlew :app:desktopApp:hotRun --auto
 ./gradlew :server:run
 ./gradlew :app:webApp:wasmJsBrowserDevelopmentRun
 ./gradlew :app:webApp:jsBrowserDevelopmentRun
@@ -31,49 +66,56 @@ This file provides guidance to CodeBuddy Code when working with code in this rep
 ./gradlew :app:shared:wasmJsTest
 ./gradlew :app:shared:iosSimulatorArm64Test
 ./gradlew :server:test
-
-# 只跑单个测试类
 ./gradlew :app:shared:jvmTest --tests "com.ctaiot.cmp.SharedLogicDesktopTest"
+
+# 发布 HarmonyOS Debug 或 Release 二进制
+./gradlew :app:shared:publishDebugBinariesToHarmonyApp
+./gradlew :app:shared:publishReleaseBinariesToHarmonyApp
 ```
 
-HarmonyOS 构建分两段：第一段由 Gradle 编译 Kotlin/Native 并发布产物到壳工程，第二段由 Hvigor 构建 HAP。各平台的具体命令见上方文档。
+发布任务可用 `-PharmonyAppPath=...` 指定壳工程路径，默认发布到 `app/harmonyApp`。
 
-## 架构
+## HarmonyOS 构建
 
-```
-core/                纯 Kotlin 共享逻辑（GreetingUtil 等），无 Compose 依赖
-app/shared/          Compose UI + expect/actual（App.kt 是唯一 UI 入口）
-app/androidApp/      Activity 壳，调用 App()
-app/desktopApp/      JVM 窗口壳，调用 App()
-app/webApp/          ComposeViewport 壳，调用 App()
-app/iosApp/          SwiftUI 壳，经 Shared.framework 调 MainViewController()
-server/              Ktor + Netty，依赖 :core
-app/harmonyApp/      ArkTS + C++ N-API 壳，加载 :app:shared 的 Compose 界面
-```
+HarmonyOS 构建分两段：Gradle 编译共享模块并发布产物；Hvigor 使用 `app/harmonyApp/entry` 构建 HAP。
 
-`app/shared` 目标：`androidLibrary`、`jvm`、`js`、`wasmJs`、`iosArm64`、`iosSimulatorArm64`、`ohosArm64`、`ohosX64`。`App()` 在 `app/shared/src/commonMain/kotlin/com/ctaiot/cmp/App.kt`，所有平台壳都只负责承载它。
+调试产物发布到以下路径：
 
-### HarmonyOS 桥接链路
+- `libkn.so` 发布到 `app/harmonyApp/entry/libs/<ABI>/`
+- `libkn_api.h` 发布到 `app/harmonyApp/entry/src/main/cpp/include/<ABI>/`
+- Compose 资源发布到壳工程资源目录
 
-1. `app/shared/src/ohosMain/.../MainArkUIViewController.kt` 用 `@CName("MainArkUIViewController")` 导出 C 符号，内部创建 `ComposeArkUIViewController`。
-2. `entry/src/main/cpp/napi_init.cpp` 链接 `libkn.so`，在 `napi_init` 中调用 `androidx_compose_ui_arkui_init` 并注册 `MainArkUIViewController` 到模块 `entry`。
-3. `entry/src/main/cpp/CMakeLists.txt` 按 `OHOS_ARCH`（由 OHOS 工具链注入）选择 `libs/<abi>/libkn.so`；文件缺失时直接 `FATAL_ERROR` 并提示先运行发布任务。`libkn` 以 IMPORTED SHARED 方式链接，同时链接 `compose::skikobridge` 与系统库。
-4. `entry/src/main/ets/pages/Index.ets` 从 `@cpf-kmp-cmp/compose` 取 `Compose` 组件，把 `onPageShow` / `onPageHide` / `onBackPressed` 转发给 controller。
+壳工程 bundleName 为 `com.ctaiot.cmp`，入口为 `EntryAbility`，target/compatible SDK 为 `6.0.0(20)`。已使用 DevEco Studio `26.0.0.865` 和 HarmonyOS SDK API 26 验证。
 
-新增 ABI 需同步三处：`app/shared/build.gradle.kts` 的 `ohosAbiDirs` 与 target 列表、`entry/build-profile.json5` 的 `abiFilters`、`entry/libs/<abi>` 发布目录（CMake 侧自动跟随 `OHOS_ARCH`）。
+桥接链路：
 
-### 依赖版本解析
+1. `MainArkUIViewController.kt` 导出 `MainArkUIViewController` C 符号并创建 Compose controller。
+2. `napi_init.cpp` 初始化 ArkUI Compose，并向 `entry` 模块注册 controller。
+3. `CMakeLists.txt` 按 `OHOS_ARCH` 选择 ABI 下的 `libkn.so`；产物缺失时直接报错。
+4. `Index.ets` 加载 `@cpf-kmp-cmp/compose` 的 `Compose` 组件并转发页面生命周期和返回事件。
 
-根 `build.gradle.kts` 对 `androidJvm`、`jvm`、`js`、`wasm` 四类平台做版本重映射：把 CPF 的 `*-1.x.0` 版本改写为上游版本（compose material3 `1.9.2-1.2.0→1.9.0`，compose `→1.9.2`，lifecycle `→2.9.4`，coroutines `→1.10.2`，kotlin `→2.2.21`），其它平台保留 CPF 制品。升版或新增 CPF 依赖时必须同步维护这段映射，否则这些平台会解析不到制品。
+新增 ABI 时同步修改：`app/shared/build.gradle.kts` 的目标与 `ohosAbiDirs`、`entry/build-profile.json5` 的 `abiFilters`、`entry/libs/<ABI>/` 发布目录。
 
-CPF 仓库为私有 Nexus（`settings.gradle.kts`），仅按版本后缀 `-[0-9]+.[0-9]+.[0-9]+` 匹配。
+## 依赖版本解析
 
-## 约定与注意点
+根目录 `build.gradle.kts` 对 Android/JVM/JS/Wasm 平台重映射 CPF 制品版本：
 
-- `gradle.properties` 的 `rendererBackend` 决定 ohos 链接的系统库：`fusion-renderer`（当前默认）会追加 `native_drawing`、`pixelmap`、`hilog_ndk` 等；切到 `skia` 时不追加。
-- `kotlin.native.cacheKind=none`，Native 编译不走缓存，改 ohos 代码后不要期待增量缓存。
-- `entry/libs/<abi>/`、`entry/src/main/cpp/include/<abi>/`、`rawfile/composeResources/` 均为发布产物，已被 `.gitignore` 忽略，不要手改。
-- `publish*BinariesToHarmonyApp` 的发布目标可用 `-PharmonyAppPath=...` 覆盖默认的 `app/harmonyApp`。
-- 壳工程 bundleName 为 `com.ctaiot.cmp`，入口 `EntryAbility`，target/compatible SDK 为 `6.0.0(20)`；使用 DevEco Studio `26.0.0.865` 与 SDK API 26 验证。
-- 测试源码位置：`commonTest`、`androidHostTest`、`jvmTest`、`webTest`（js/wasm 共用）、`iosTest`；鸿蒙侧有 `entry/src/test`（LocalUnit）与 `entry/src/ohosTest`（Hypium）。
-- 格式：UTF-8、LF、4 空格缩进、最大行宽 100、文件末尾不留空行（`.editorconfig`）；构建脚本注释使用中文。
+- Compose Material3 `1.9.2-1.2.0` 映射为 `1.9.0`
+- Compose `1.9.2-1.2.0` 映射为 `1.9.2`
+- Lifecycle `2.9.4-1.2.0` 映射为 `2.9.4`
+- Coroutines `1.10.2-1.0.0` 映射为 `1.10.2`
+- Kotlin `2.2.21-1.2.0` 映射为 `2.2.21`
+
+Native 目标与共享元数据保留 CPF 制品。升级或新增 CPF 依赖时同步维护根目录映射，否则 Android、Desktop 或 Web 平台可能解析不到制品。
+
+## 构建与发布注意点
+
+- `gradle.properties` 的 `rendererBackend` 决定 HarmonyOS 链接库：`fusion-renderer` 为默认，附加绘图、像素图与日志库；`skia` 不附加这些库。
+- `kotlin.native.cacheKind=none`；修改 HarmonyOS Native 代码后不要依赖增量缓存。
+- `entry/libs/<ABI>/`、`entry/src/main/cpp/include/<ABI>/` 和 Compose 资源目录均为发布产物，不提交、不手动修改。
+- Android 签名 Secret 与 iOS 发布 Secret 按 CI 配置注入。
+- 捆绑的代理技能位于 `.agents/skills/`，需要匹配任务时使用相应 skill 工具加载。
+
+## 参考
+
+根目录 `README.md` 是面向用户的中文入口。当前只有中文 README；若新增英文、法文、俄文、西班牙文入口，应使用 `README.en.md`、`README.fr.md`、`README.ru.md`、`README.es.md`。
